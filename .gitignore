@@ -1,0 +1,9 @@
+# Claude hand-over notes (kept off GitHub)
+CLAUDE.md
+
+# Editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
