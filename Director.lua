@@ -74,7 +74,8 @@ local function Drift(dt, sway)
   panNow = panNow + (panMid - panNow) * k
   clock = clock + dt
   local want = sway * (SWAY_A * math.sin(clock * 2 * math.pi / SWAY_A_T)
-                     + SWAY_B * math.sin(clock * 2 * math.pi / SWAY_B_T + 1.3))
+                     + SWAY_B * math.sin(clock * 2 * math.pi / SWAY_B_T + 1.3)
+                     - Cam.Tilt())   -- third person: looks down a bit more, eased in with the rest
   -- After a drag, the rise and fall carries on from the new angle.
   if dragged then dragged, pitchBase = false, Cam.pitch - want end
   local pitch = (want + pitchBase - Cam.pitch) * PITCH_FOLLOW
@@ -214,6 +215,7 @@ function ns.StartedBy() return running and why or nil end
 function ns.DevState()
   ns.Print(("running: %s, phase: %s, started by: %s"):format(tostring(running), tostring(phase), tostring(why)))
   ns.Print(("turned: %.1f deg sideways, %.1f deg up/down; pan %.2f deg/s (target %.2f)"):format(Cam.yaw, Cam.pitch, panNow, panTarget))
+  ns.Print(("camera distance: %.1f yd"):format(GetCameraZoom and GetCameraZoom() or -1))
   ns.Print(("camera turn speeds (game settings): sideways %s, up/down %s; adjust-camera setting: %s"):format(
     tostring(GetCVar("cameraYawMoveSpeed")), tostring(GetCVar("cameraPitchMoveSpeed")), tostring(GetCVar("cameraSmoothStyle"))))
 end

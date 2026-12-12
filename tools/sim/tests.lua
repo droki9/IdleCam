@@ -331,12 +331,12 @@ local far, near, fastest, last = 0, 99, 0, CAM.zoom
 for _ = 1, 600 do
   SIM.Step(0.25)
   far = math.max(far, CAM.zoom)
-  if far > 36 then near = math.min(near, CAM.zoom) end
+  if far > 29 then near = math.min(near, CAM.zoom) end
   fastest = math.max(fastest, math.abs(CAM.zoom - last) * 4); last = CAM.zoom
 end
-check(not IdleCamDB.firstPerson and far > 36 and fastest < 3, ("third person: pulled back to %.1f, at most %.1f yd/s"):format(far, fastest))
-check(near < 36 and near > 20, ("third person: drifts closer again (%.1f)"):format(near))
-check(CAM.pitch > -33 and CAM.pitch < -17, ("third person: keeps your own angle (%.1f)"):format(CAM.pitch))
+check(not IdleCamDB.firstPerson and far > 29 and far <= 30.01 and fastest < 3, ("third person: pulled back to %.1f (at most 30), at most %.1f yd/s"):format(far, fastest))
+check(near < 29 and near > 15, ("third person: drifts closer again (%.1f)"):format(near))
+check(CAM.pitch > -48 and CAM.pitch < -32, ("third person: your own angle, tilted down 15 deg (%.1f)"):format(CAM.pitch))
 SIM.Slash("pov")
 SIM.Key("SPACE")
 SIM.Step(5)
@@ -364,6 +364,21 @@ SIM.Step(10)
 SIM.Slash("")
 SIM.Step(5)
 check(not Minimap.shown, "a minimap you had hidden stays hidden")
+-- Zoomed out further than 30 yd: the camera comes in to 30 at most, then goes back after.
+IdleCamDB.firstPerson = false
+CAM.zoom, CAM.zoomTarget, CAM.pitch = 38, 38, -10
+SIM.Slash("")
+local hi, jump, prev = 0, 0, CAM.zoom
+for _ = 1, 400 do
+  SIM.Step(0.25)
+  if _ > 120 then hi = math.max(hi, CAM.zoom) end
+  jump = math.max(jump, math.abs(CAM.zoom - prev) * 4); prev = CAM.zoom
+end
+check(jump < 3, ("zoomed out to 38: comes in slowly (at most %.1f yd/s)"):format(jump))
+check(hi <= 30.01, ("zoomed out to 38: stays within 30 yd (%.1f)"):format(hi))
+SIM.Key("SPACE")
+SIM.Step(5)
+check(approx(CAM.zoom, 38, 0.1) and approx(CAM.pitch, -10, 4), ("zoom and angle back as they were (%.1f yd, %.1f deg)"):format(CAM.zoom, CAM.pitch))
 SIM.Slash("help")
 SIM.Slash("bogus")
 
